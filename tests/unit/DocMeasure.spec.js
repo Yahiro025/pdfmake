@@ -333,6 +333,27 @@ describe('DocMeasure', function () {
 			docMeasure.measureTable(tableNode);
 		});
 
+		it('should throw an error for a colSpan that is not a positive number', function () {
+			['two', '0', -1].forEach(function (colSpan) {
+				var node = { table: { body: [['a1', 'a2'], [{ text: 'b1', colSpan }, 'b2']] } };
+				docPreprocessor.preprocessTable(node);
+
+				assert.throws(() => docMeasure.measureTable(node), error => {
+					assert.ok(error.message.startsWith(`Invalid colSpan '${colSpan}', it must be a positive number.\nRow index: 1\nColumn index: 0\nRow data: `), error.message);
+					return true;
+				});
+			});
+		});
+
+		it('should support a colSpan given as a numeric string', function () {
+			var node = { table: { body: [['a1', 'a2', 'a3'], [{ text: 'b1', colSpan: '2' }, '', 'b3']] } };
+			docPreprocessor.preprocessTable(node);
+			var result = docMeasure.measureTable(node);
+
+			assert.equal(result.table.body[1][1]._span, true);
+			assert.equal(result.table.body[1][2]._span, undefined);
+		});
+
 		it('should mark cells directly following colSpan-cell with _span property and set min/maxWidth to 0', function () {
 			tableNode.table.body.push([{ text: 'Col 1', colSpan: 3 }, {}, {}, 'Col 4']);
 			docPreprocessor.preprocessTable(tableNode);

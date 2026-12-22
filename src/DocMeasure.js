@@ -544,6 +544,10 @@ class DocMeasure {
 				}
 
 				if (!data._span) {
+					if (data.colSpan && !(data.colSpan > 0)) {
+						throw new Error(`Invalid colSpan '${data.colSpan}', it must be a positive number.\nRow index: ${row}\nColumn index: ${col}\nRow data: ${stringifyNode(rowData)}`);
+					}
+
 					data = rowData[col] = this.styleStack.auto(data, measureCb(this, data));
 
 					if (data.colSpan && data.colSpan > 1) {
